@@ -52,6 +52,19 @@ export function Divider({ n, up }: { n: number; up: boolean }) {
   const x = 8 + ((n * 23) % 60);
   return (
     <div className={`dv ${up ? "up" : "dn"}`} aria-hidden="true">
+      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+        <clipPath id={`dvc${n}`} clipPathUnits="objectBoundingBox">
+          <path transform="scale(0.000694444 0.0125)" d={WAVES[n % 3]} />
+        </clipPath>
+      </svg>
+      {/* The wave is a clipped layer carrying the NEXT section's colour + texture (see .dv .wv in globals.css),
+          so the paw/bone pattern continues through the wave instead of being covered by a flat fill. */}
+      {n % 3 === 2 ? (
+        /* Scalloped wave: tiled at a fixed scallop size (see .wv.sc) so it keeps its shape on narrow screens */
+        <div className="wv sc" />
+      ) : (
+        <div className="wv" style={{ clipPath: `url(#dvc${n})` }} />
+      )}
       {[0, 1, 2].map((k) => (
         <svg
           key={k}
@@ -63,9 +76,6 @@ export function Divider({ n, up }: { n: number; up: boolean }) {
           <use href="#paw" />
         </svg>
       ))}
-      <svg className="w" viewBox="0 0 1440 80" preserveAspectRatio="none">
-        <path d={WAVES[n % 3]} />
-      </svg>
     </div>
   );
 }

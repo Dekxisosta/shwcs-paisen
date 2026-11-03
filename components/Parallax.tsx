@@ -7,11 +7,30 @@ type Item = { e: HTMLElement; h: number; f: number; bg?: boolean };
 /**
  * Scroll parallax for decorative layers (sparkles, hero art, cards, dividers, section backgrounds).
  * Renders nothing; it measures DOM elements by selector and applies translate / background offsets.
- * Disabled when the user prefers reduced motion.
+ * Disabled when the user prefers reduced motion and at the mobile breakpoint (<=760px), where cards get a static playful scatter instead.
  */
 export default function Parallax() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+
+    const mobile = matchMedia("(max-width:760px)");
+    let stop: (() => void) | undefined;
+    const sync = () => {
+      stop?.();
+      stop = mobile.matches ? undefined : start();
+    };
+    sync();
+    mobile.addEventListener("change", sync);
+    return () => {
+      mobile.removeEventListener("change", sync);
+      stop?.();
+    };
+  }, []);
+
+  return null;
+}
+
+function start() {
 
     const hosts: Element[] = [];
     const items: Item[] = [];
@@ -38,9 +57,8 @@ export default function Parallax() {
     add(".gallery>*", section, (_, i) => (i % 2 ? -0.06 : 0.07));
     add("#services .card,#packages .card,#groomers .card,#branches .card", section, (_, i) => [0.05, 0, -0.05][i % 3]);
     add(".dv .pw", (e) => e.parentNode as Element, (_, i) => (i % 2 ? 0.12 : -0.1));
-    document.querySelectorAll<HTMLElement>("main>section").forEach((s, n) => {
-      if (n) items.push({ e: s, h: hostIndex(s), f: -0.25, bg: true });
-    });
+    // Section background-pattern parallax removed: the shifted pattern no longer lined up with the
+    // wavy dividers' fixed pattern, which showed up as a seam at every section transition.
 
     let ticking = false;
     const frame = () => {
@@ -77,7 +95,4 @@ export default function Parallax() {
         else p.e.style.translate = "";
       });
     };
-  }, []);
-
-  return null;
 }
